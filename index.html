@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pointshop 2 UI Clone</title>
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; /* Prevent text selection while dragging */
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: #d0d0d0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Main Window Container */
+        .window-container {
+            width: 1100px;
+            height: 700px;
+            background-color: #2b2b2b;
+            border: 1px solid #111;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: #1e1e1e;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #111;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: 300;
+            margin-right: 40px;
+        }
+
+        .brand span.accent {
+            color: #ffb300;
+            font-weight: bold;
+        }
+
+        .currencies {
+            display: flex;
+            flex-direction: column;
+            font-size: 12px;
+            color: #aaa;
+            margin-right: 40px;
+            gap: 2px;
+        }
+        
+        .currency-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .currency-icon {
+            background-color: #fff;
+            color: #000;
+            border-radius: 50%;
+            width: 14px;
+            height: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 10px;
+        }
+        
+        .currency-icon.heart {
+            background-color: transparent;
+            color: #fff;
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 30px;
+            font-size: 16px;
+        }
+
+        .main-nav div {
+            cursor: pointer;
+            padding-bottom: 5px;
+            position: relative;
+            color: #aaa;
+        }
+
+        .main-nav div.active {
+            color: #fff;
+        }
+
+        .main-nav div.active::after {
+            content: '';
+            position: absolute;
+            bottom: -15px; /* Align with header bottom */
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #ffb300;
+        }
+
+        .close-btn {
+            margin-left: auto;
+            cursor: pointer;
+            color: #888;
+            font-size: 16px;
+        }
+        
+        .close-btn:hover { color: #fff; }
+
+        /* Layout Structure */
+        .layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            background-color: #333;
+        }
+
+        /* Sidebar */
+        aside.sidebar {
+            width: 220px;
+            background-color: #383838;
+            border-right: 1px solid #222;
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            color: #fff;
+            background-color: transparent;
+            border-left: 4px solid transparent;
+            transition: background 0.1s;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-item:hover {
+            background-color: #444;
+        }
+
+        .sidebar-item.active {
+            background-color: #4a4a4a;
+            border-left-color: #ffb300;
+            color: #ffb300;
+        }
+
+        .sidebar-icon {
+            font-size: 20px;
+            margin-right: 15px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Inventory Area */
+        section.inventory-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #454545;
+            padding: 10px;
+            position: relative;
+        }
+
+        /* Top Progress/Filter Bar mock */
+        .inventory-top-bar {
+            height: 4px;
+            background-color: #222;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .inventory-top-bar-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 60%;
+            background-color: #ffb300;
+        }
+
+        /* Inventory Grid */
+        .inventory-grid-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 5px; /* Space for scrollbar */
+        }
+
+        /* Custom Scrollbar */
+        .inventory-grid-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .inventory-grid-container::-webkit-scrollbar-track {
+            background: #2b2b2b; 
+        }
+        .inventory-grid-container::-webkit-scrollbar-thumb {
+            background: #666; 
+            border-radius: 4px;
+        }
+        .inventory-grid-container::-webkit-scrollbar-thumb:hover {
+            background: #888; 
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+            gap: 2px;
+            background-color: #222; /* Gap color */
+            border: 2px solid #222;
+        }
+
+        /* Slot Styling */
+        .slot {
+            aspect-ratio: 1;
+            background-color: #3a3a3a;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.1s;
+        }
+
+        .slot:hover {
+            background-color: #4a4a4a;
+        }
+
+        .slot.drag-over {
+            background-color: #555;
+            box-shadow: inset 0 0 0 2px #ffb300;
+        }
+
+        /* Item Styling */
+        .item {
+            width: 90%;
+            height: 90%;
+            cursor: grab;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px; /* For emojis */
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.5));
+            transition: transform 0.1s;
+        }
+        
+        .item:active {
+            cursor: grabbing;
+        }
+
+        .item.dragging {
+            opacity: 0.5;
+            transform: scale(0.9);
+        }
+
+        .item-quantity {
+            position: absolute;
+            bottom: -2px;
+            left: 2px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 1px 1px 2px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000;
+            z-index: 10;
+        }
+
+        /* Send Points Footer */
+        .send-points-footer {
+            margin-top: 10px;
+            background-color: #383838;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #222;
+            cursor: pointer;
+        }
+        
+        .send-points-footer:hover {
+            background-color: #444;
+        }
+
+        .send-points-icon {
+            display: flex;
+            flex-direction: column;
+            margin-right: auto;
+            gap: 2px;
+        }
+        .send-points-icon div {
+            display: flex;
+            gap: 2px;
+        }
+        .sp-box { width: 8px; height: 8px; background-color: #aaa; }
+        .sp-box.active { background-color: #fff; }
+
+        .send-points-text {
+            flex: 1;
+            text-align: center;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        /* Details/Equipped Area */
+        section.details-area {
+            width: 350px;
+            background-color: #4a4a4a;
+            border-left: 2px solid #222;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Equipped Grid */
+        .equipped-panel {
+            padding: 15px;
+            background-color: #555;
+            margin: 10px;
+            border: 1px solid #333;
+        }
+
+        .equipped-grid {
+            display: grid;
+            grid-template-areas: 
+                "m h a"
+                "a2 a3 b"
+                "s g b";
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 70px 70px 70px;
+            gap: 4px;
+        }
+
+        .equipped-slot {
+            background-color: #3a3a3a;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #222;
+        }
+
+        .equipped-slot .slot-label {
+            position: absolute;
+            bottom: 2px;
+            font-size: 10px;
+            color: #999;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .equipped-slot .slot {
+            width: 100%;
+            height: calc(100% - 15px);
+            background: transparent;
+        }
+
+        /* Specific Named Areas */
+        #slot-model { grid-area: m; }
+        #slot-hat { grid-area: h; }
+        #slot-acc { grid-area: a; }
+        #slot-acc2 { grid-area: a2; }
+        #slot-acc3 { grid-area: a3; }
+        #slot-booster { 
+            grid-area: b; 
+            background-color: #444;
+        }
+        #slot-sec { grid-area: s; }
+        #slot-gre { grid-area: g; }
+
+        /* Booster specific styling to look like the large upload arrow */
+        .booster-icon {
+            font-size: 40px;
+            color: #fff;
+        }
+
+        /* Selection Info Area */
+        .selection-info {
+            padding: 20px;
+            flex: 1;
+        }
+        
+        .selection-title {
+            font-size: 18px;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        
+        .selection-desc {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        /* Mock 3D Model Area */
+        .model-preview {
+            position: absolute;
+            right: -180px; /* Overflowing out of the details area like in image */
+            top: 100px;
+            width: 300px;
+            height: 400px;
+            pointer-events: none; /* Let clicks pass through if needed */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        /* CSS art for the "character" to avoid external images */
+        .mock-character {
+            position: relative;
+            width: 150px;
+            height: 250px;
+            transform: rotate(-10deg);
+        }
+        .char-body {
+            position: absolute;
+            bottom: 0;
+            width: 100px;
+            height: 150px;
+            background: #333; /* camo pants color mock */
+            border-radius: 10px;
+            left: 25px;
+        }
+        .char-cape {
+            position: absolute;
+            top: -20px;
+            left: -40px;
+            width: 140px;
+            height: 200px;
+            background: #eee;
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2);
+            z-index: 5;
+            transform: rotate(15deg);
+        }
+        .char-head {
+            position: absolute;
+            top: -40px;
+            right: -10px;
+            width: 60px;
+            height: 60px;
+            background: #8b5a2b; /* fox head color mock */
+            border-radius: 50%;
+            z-index: 6;
+        }
+        .char-gun {
+            position: absolute;
+            top: 50px;
+            right: -50px;
+            width: 80px;
+            height: 20px;
+            background: #111;
+            z-index: 7;
+            transform: rotate(20deg);
+        }
+
+        /* Footer */
+        footer {
+            background-color: #2b2b2b;
+            padding: 5px 20px;
+            display: flex;
+            align-items: center;
+            font-size: 11px;
+            color: #888;
+            border-top: 1px solid #111;
+        }
+
+        footer span { margin-right: 15px; }
+        .credits-btn {
+            background-color: #3a3a3a;
+            border: 1px solid #222;
+            color: #aaa;
+            padding: 2px 10px;
+            cursor: pointer;
+        }
+        .credits-btn:hover { background-color: #444; }
+
+        /* Blackjack Styles */
+        .blackjack-area {
+            flex: 1;
+            background-color: #1a4a28;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+            position: relative;
+        }
+
+        .bj-header {
+            text-align: center;
+            color: #d4af37;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            font-family: serif;
+            letter-spacing: 2px;
+        }
+
+        .bj-board {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+
+        .bj-side {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 180px;
+        }
+
+        .bj-label {
+            color: #e0e0e0;
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            background: rgba(0,0,0,0.4);
+            padding: 5px 15px;
+            border-radius: 15px;
+        }
+
+        .bj-hand {
+            display: flex;
+            justify-content: center;
+        }
+
+        .bj-card {
+            width: 100px;
+            height: 140px;
+            background-color: #fff;
+            border-radius: 8px;
+            border: 1px solid #999;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 5px 8px;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: -60px; /* Overlap cards */
+            background-image: none;
+            user-select: none;
+            transition: transform 0.2s;
+        }
+        
+        .bj-card:last-child {
+            margin-right: 0;
+        }
+        
+        .bj-card:hover {
+            transform: translateY(-10px);
+            z-index: 10;
+        }
+
+        .bj-card.red { color: #d00; }
+        .bj-card.black { color: #111; }
+        
+        .bj-card.hidden {
+            background-color: #004ba0;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,.1) 10px, rgba(255,255,255,.1) 20px);
+            border: 2px solid #fff;
+        }
+        .bj-card.hidden > div { display: none; }
+
+        .bj-card-top { align-self: flex-start; line-height: 1; font-size: 18px; }
+        .bj-card-center { align-self: center; font-size: 45px; }
+        .bj-card-bottom { align-self: flex-end; transform: rotate(180deg); line-height: 1; font-size: 18px; }
+
+        .bj-message {
+            font-size: 26px;
+            color: #fff;
+            background-color: rgba(0,0,0,0.7);
+            padding: 15px 40px;
+            border-radius: 10px;
+            text-align: center;
+            min-height: 60px;
+            border: 2px solid #d4af37;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bj-controls {
+            background-color: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #333;
+        }
+
+        .bj-betting, .bj-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .bj-controls label {
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .bj-controls input {
+            padding: 10px;
+            width: 120px;
+            border-radius: 5px;
+            border: 1px solid #555;
+            background-color: #222;
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .bj-controls button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            background-color: #ffb300;
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .bj-controls button:hover { 
+            background-color: #ffc133; 
+            transform: scale(1.05);
+        }
+        .bj-controls button:disabled { 
+            background-color: #555; 
+            cursor: not-allowed; 
+            color: #888; 
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="window-container">
+    <header>
+        <div class="brand">Pointshop <span class="accent">2</span></div>
+        <div class="currencies">
+            <div class="currency-item" id="points-display">
+                <div class="currency-icon">$</div>
+                <span id="points-amount">33321</span>
+            </div>
+            <div class="currency-item">
+                <div class="currency-icon heart">♥</div>
+                0
+            </div>
+        </div>
+        <div class="main-nav">
+            <div class="active">Inventory</div>
+            <div>Shop</div>
+        </div>
+        <div class="close-btn">x</div>
+    </header>
+
+    <div class="layout">
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-item active" data-view="inventory">
+                <span class="sidebar-icon">💼</span>
+                <span>Items</span>
+            </div>
+            <div class="sidebar-item" data-view="blackjack">
+                <span class="sidebar-icon">🃏</span>
+                <span>Blackjack</span>
+            </div>
+            <div class="sidebar-item" data-view="settings">
+                <span class="sidebar-icon">⚙️</span>
+                <span>My Settings</span>
+            </div>
+            <div class="sidebar-item" data-view="trade">
+                <span class="sidebar-icon">⚖️</span>
+                <span>Trade Request</span>
+            </div>
+        </aside>
+
+        <!-- Main Grid Area -->
+        <section class="inventory-area view-inventory">
+            <div class="inventory-top-bar">
+                <div class="inventory-top-bar-fill"></div>
+            </div>
+            
+            <div class="inventory-grid-container">
+                <div class="inventory-grid" id="main-inventory">
+                    <!-- Slots will be generated by JS -->
+                </div>
+            </div>
+
+            <div class="send-points-footer">
+                <div class="send-points-icon">
+                    <div><div class="sp-box active"></div><div class="sp-box"></div></div>
+                    <div><div class="sp-box"></div><div class="sp-box"></div></div>
+                </div>
+                <div class="send-points-text">Send Points</div>
+            </div>
+        </section>
+
+        <!-- Right Equipped Area -->
+        <section class="details-area view-inventory">
+            <div class="equipped-panel">
+                <div class="equipped-grid">
+                    <div class="equipped-slot" id="slot-model">
+                        <div class="slot" data-slot-type="equip"></div>
+                        <span class="slot-label">Model</span>
+                    </div>
+                    <div class="equipped-slot" id="slot-hat">
+                        <div class="slot" data-slot-type="equip"></div>
+                        <span class="slot-label">Hat</span>
+                    </div>
+                    <div class="equipped-slot" id="slot-acc">
+                        <div class="slot" data-slot-type="equip"></div>
+                        <span class="slot-label">Accessory</span>
+                    </div>
+                    <div class="equipped-slot" id="slot-acc2">
+                        <div class="slot" data-slot-type="equip"></div>
+                        <span class="slot-label">Accessory 2</span>
+                    </div>
+                    <div class="equipped-slot" id="slot-acc3">
+                        <div class="slot" data-slot-type="equip"></div>
+                        <span class="slot-label">Accessory 3</span>
+                    </div>
+                    <div class="equipped-slot" id="slot-booster">
+                        <div class="slot" data-slot-type="equip">
+                            <div class="booster-icon">⬆️</div>
+                        </div>
+                        <span class="slot-label">Booster</span>
+                    </div>
+                    <div class="equipped-slot" id="slot-sec">
+                        <div class="slot" data-slot-type="equip"></div>
+                        <span class="slot-label">Secondary</span>
+                    </div>
+                    <div class="equipped-slot" id="slot-gre">
+                        <div class="slot" data-slot-type="equip"></div>
+                        <span class="slot-label">Grenade</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="selection-info">
+                <div class="selection-title" id="info-title">No Item selected</div>
+                <div class="selection-desc" id="info-desc">Please Select an Item</div>
+            </div>
+
+            <!-- CSS visual representation of the equipped character on the right -->
+            <div class="model-preview">
+                <div class="mock-character">
+                    <div class="char-body"></div>
+                    <div class="char-cape"></div>
+                    <div class="char-head"></div>
+                    <div class="char-gun"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blackjack Area -->
+        <section class="blackjack-area view-blackjack" style="display: none;">
+            <div class="bj-header">BLACKJACK PAYS 3 TO 2</div>
+            
+            <div class="bj-board">
+                <div class="bj-side">
+                    <div class="bj-label">Dealer Score: <span id="bj-dealer-score">0</span></div>
+                    <div class="bj-hand" id="bj-dealer-hand"></div>
+                </div>
+                
+                <div class="bj-message" id="bj-message">Place your bet to start!</div>
+
+                <div class="bj-side">
+                    <div class="bj-label">Player Score: <span id="bj-player-score">0</span></div>
+                    <div class="bj-hand" id="bj-player-hand"></div>
+                </div>
+            </div>
+
+            <div class="bj-controls">
+                <div class="bj-betting" id="bj-betting-controls">
+                    <label for="bj-bet-input">Bet amount:</label>
+                    <input type="number" id="bj-bet-input" value="500" min="1">
+                    <button id="bj-btn-deal">Deal Cards</button>
+                </div>
+                <div class="bj-actions" id="bj-action-controls" style="display: none;">
+                    <button id="bj-btn-hit">Hit</button>
+                    <button id="bj-btn-stand">Stand</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer>
+        <span>Pointshop 2 Build git</span> |
+        <span>Icons designed by Freepik</span> |
+        <button class="credits-btn">Credits</button>
+    </footer>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const inventoryGrid = document.getElementById('main-inventory');
+        const totalSlots = 70; // 10 columns * 7 rows approx to fill screen
+
+        // Mock Item Data (Emojis represent graphics)
+        const mockItems = [
+            { id: 'item-1', icon: '🔫', name: 'Rifle', type: 'Primary' },
+            { id: 'item-2', icon: '🔪', name: 'Combat Knife', type: 'Secondary' },
+            { id: 'item-3', icon: '💣', name: 'Frag', type: 'Grenade' },
+            { id: 'item-4', icon: '🐰', name: 'Bunny Mask', type: 'Hat' },
+            { id: 'item-5', icon: '🐔', name: 'Chicken Head', type: 'Hat' },
+            { id: 'item-6', icon: '🎒', name: 'Backpack', type: 'Accessory' },
+            { id: 'item-7', icon: '🎸', name: 'Guitar', type: 'Accessory 2' },
+            { id: 'item-8', icon: '🦆', name: 'Duck', type: 'Accessory 3' },
+            { id: 'item-9', icon: '🛡️', name: 'Riot Shield', type: 'Primary' },
+            { id: 'item-10', icon: '🧣', name: 'Red Cape', type: 'Accessory', count: 2 },
+            { id: 'item-11', icon: '🧥', name: 'Trench Coat', type: 'Model' },
+            { id: 'item-12', icon: '🧢', name: 'Blue Cap', type: 'Hat', count: 4 },
+            { id: 'item-13', icon: '🪖', name: 'Helmet', type: 'Hat', count: 3 },
+            { id: 'item-14', icon: '🥋', name: 'Karate Gi', type: 'Model' },
+            { id: 'item-15', icon: '🦇', name: 'Bat Wings', type: 'Accessory', count: 4 },
+            { id: 'item-16', icon: '🐴', name: 'Horse Mask', type: 'Hat' },
+            { id: 'item-17', icon: '🍄', name: 'Mushroom Cap', type: 'Hat' },
+            { id: 'item-18', icon: '🥷', name: 'Ninja Suit', type: 'Model' },
+            { id: 'item-19', icon: '🧨', name: 'Dynamite', type: 'Grenade' },
+            { id: 'item-20', icon: '🌂', name: 'Umbrella', type: 'Secondary', count: 2 },
+            { id: 'item-21', icon: '👻', name: 'Ghost Buddy', type: 'Accessory 2' },
+            { id: 'item-22', icon: '🛍️', name: 'Paper Bag', type: 'Hat' }
+        ];
+
+        // 1. Generate Slots and Populate Items
+        for (let i = 0; i < totalSlots; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'slot';
+            slot.dataset.slotId = `inv-${i}`;
+
+            // Add an item if we have mock data left
+            if (i < mockItems.length) {
+                const itemData = mockItems[i];
+                const itemEl = createItemElement(itemData);
+                slot.appendChild(itemEl);
+            }
+
+            inventoryGrid.appendChild(slot);
+        }
+
+        // Pre-fill some equipped slots for visual fidelity
+        const modelSlot = document.querySelector('#slot-model .slot');
+        modelSlot.appendChild(createItemElement({ id: 'eq-1', icon: '🪖', name: 'Tactical Gear', type: 'Model' }));
+        
+        const hatSlot = document.querySelector('#slot-hat .slot');
+        hatSlot.appendChild(createItemElement({ id: 'eq-2', icon: '🤿', name: 'Scuba Mask', type: 'Hat' }));
+
+        // Helper to create item DOM elements
+        function createItemElement(data) {
+            const item = document.createElement('div');
+            item.className = 'item';
+            item.draggable = true;
+            item.dataset.itemId = data.id;
+            item.dataset.itemName = data.name;
+            item.dataset.itemType = data.type;
+            item.innerHTML = data.icon; // Using emoji as placeholder graphic
+
+            if (data.count && data.count > 1) {
+                const countEl = document.createElement('div');
+                countEl.className = 'item-quantity';
+                countEl.innerText = data.count;
+                item.appendChild(countEl);
+            }
+
+            // Click event to update info panel
+            item.addEventListener('mousedown', () => {
+                document.getElementById('info-title').innerText = data.name;
+                document.getElementById('info-desc').innerText = `Type: ${data.type}`;
+            });
+
+            setupDragEvents(item);
+            return item;
+        }
+
+        // 2. Drag and Drop Logic
+        let draggedItem = null;
+        let sourceSlot = null;
+
+        function setupDragEvents(item) {
+            item.addEventListener('dragstart', function(e) {
+                draggedItem = this;
+                sourceSlot = this.parentElement;
+                
+                // Necessary for Firefox
+                if(e.dataTransfer) {
+                    e.dataTransfer.setData('text/plain', this.dataset.itemId);
+                    e.dataTransfer.effectAllowed = 'move';
+                }
+
+                // Visual feedback (timeout needed so it doesn't disappear immediately from cursor)
+                setTimeout(() => {
+                    this.classList.add('dragging');
+                }, 0);
+            });
+
+            item.addEventListener('dragend', function() {
+                this.classList.remove('dragging');
+                document.querySelectorAll('.slot').forEach(s => s.classList.remove('drag-over'));
+                draggedItem = null;
+                sourceSlot = null;
+            });
+        }
+
+        // Setup drop zones (Slots)
+        const allSlots = document.querySelectorAll('.slot');
+        
+        allSlots.forEach(slot => {
+            slot.addEventListener('dragover', function(e) {
+                e.preventDefault(); // Allows drop
+                if(e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+                this.classList.add('drag-over');
+            });
+
+            slot.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                this.classList.add('drag-over');
+            });
+
+            slot.addEventListener('dragleave', function() {
+                this.classList.remove('drag-over');
+            });
+
+            slot.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+
+                if (!draggedItem) return;
+
+                // Ensure we are interacting with the slot, even if dropped on the item inside it
+                const targetSlot = this.closest('.slot');
+                
+                if (targetSlot === sourceSlot) return; // Dropped in same place
+
+                const existingItem = targetSlot.querySelector('.item');
+
+                // Special handling: Don't allow dropping items into the booster slot unless logic permits
+                // For this UI clone, we'll allow free swapping everywhere for demonstration.
+
+                if (existingItem) {
+                    // Swap logic
+                    sourceSlot.appendChild(existingItem);
+                    targetSlot.appendChild(draggedItem);
+                } else {
+                    // Move logic
+                    targetSlot.appendChild(draggedItem);
+                }
+            });
+        });
+
+        // Click off to deselect
+        document.body.addEventListener('click', (e) => {
+            if(!e.target.closest('.item') && !e.target.closest('.selection-info')) {
+                document.getElementById('info-title').innerText = 'No Item selected';
+                document.getElementById('info-desc').innerText = 'Please Select an Item';
+            }
+        });
+
+        // --- View Switching Logic ---
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const viewInventoryAreas = document.querySelectorAll('.view-inventory');
+        const viewBlackjackArea = document.querySelector('.view-blackjack');
+
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Update active state in sidebar
+                sidebarItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                // Switch views based on data-view attribute
+                const targetView = item.dataset.view;
+                if (targetView === 'blackjack') {
+                    viewInventoryAreas.forEach(area => area.style.display = 'none');
+                    viewBlackjackArea.style.display = 'flex';
+                } else if (targetView === 'inventory') {
+                    viewInventoryAreas.forEach(area => area.style.display = 'flex');
+                    viewBlackjackArea.style.display = 'none';
+                } else {
+                    // For dummy tabs (settings, trade) just show inventory for now
+                    viewInventoryAreas.forEach(area => area.style.display = 'flex');
+                    viewBlackjackArea.style.display = 'none';
+                }
+            });
+        });
+
+        // --- Blackjack Game Logic ---
+        let points = 33321;
+        let currentBet = 0;
+        let deck = [];
+        let playerHand = [];
+        let dealerHand = [];
+        let gameState = 'betting'; // 'betting', 'playing', 'gameover'
+
+        const pointsAmountEl = document.getElementById('points-amount');
+        const betInput = document.getElementById('bj-bet-input');
+        
+        // Blackjack UI Elements
+        const dealerHandEl = document.getElementById('bj-dealer-hand');
+        const playerHandEl = document.getElementById('bj-player-hand');
+        const dealerScoreEl = document.getElementById('bj-dealer-score');
+        const playerScoreEl = document.getElementById('bj-player-score');
+        const messageEl = document.getElementById('bj-message');
+        const bettingControls = document.getElementById('bj-betting-controls');
+        const actionControls = document.getElementById('bj-action-controls');
+
+        // Bind Buttons
+        document.getElementById('bj-btn-deal').addEventListener('click', startGame);
+        document.getElementById('bj-btn-hit').addEventListener('click', hit);
+        document.getElementById('bj-btn-stand').addEventListener('click', stand);
+
+        function updatePoints(amount) {
+            points += amount;
+            pointsAmountEl.innerText = points;
+            betInput.max = points;
+        }
+
+        function createDeck() {
+            const suits = ['♠', '♥', '♦', '♣'];
+            const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+            let newDeck = [];
+            for (let suit of suits) {
+                for (let value of values) {
+                    newDeck.push({ suit, value });
+                }
+            }
+            // Shuffle
+            return newDeck.sort(() => Math.random() - 0.5);
+        }
+
+        function getCardValue(card) {
+            if (['J', 'Q', 'K'].includes(card.value)) return 10;
+            if (card.value === 'A') return 11;
+            return parseInt(card.value);
+        }
+
+        function calculateScore(hand) {
+            let score = 0;
+            let aces = 0;
+            for (let card of hand) {
+                score += getCardValue(card);
+                if (card.value === 'A') aces++;
+            }
+            // Adjust for aces
+            while (score > 21 && aces > 0) {
+                score -= 10;
+                aces--;
+            }
+            return score;
+        }
+
+        function renderCard(card, isHidden = false) {
+            const el = document.createElement('div');
+            el.className = 'bj-card ' + (['♥', '♦'].includes(card.suit) ? 'red' : 'black');
+            if (isHidden) {
+                el.classList.add('hidden');
+                el.innerHTML = '<div></div>'; // placeholder so layout holds
+            } else {
+                el.innerHTML = `
+                    <div class="bj-card-top">${card.value}</div>
+                    <div class="bj-card-center">${card.suit}</div>
+                    <div class="bj-card-bottom">${card.value}</div>
+                `;
+            }
+            return el;
+        }
+
+        function renderBoard(hideDealerCard = true) {
+            dealerHandEl.innerHTML = '';
+            playerHandEl.innerHTML = '';
+
+            playerHand.forEach(card => playerHandEl.appendChild(renderCard(card)));
+            
+            dealerHand.forEach((card, index) => {
+                // Hide second dealer card if still playing
+                if (index === 1 && hideDealerCard && gameState === 'playing') {
+                    dealerHandEl.appendChild(renderCard(card, true));
+                } else {
+                    dealerHandEl.appendChild(renderCard(card));
+                }
+            });
+
+            playerScoreEl.innerText = calculateScore(playerHand);
+            
+            if (hideDealerCard && gameState === 'playing' && dealerHand.length > 0) {
+                dealerScoreEl.innerText = getCardValue(dealerHand[0]);
+            } else {
+                dealerScoreEl.innerText = calculateScore(dealerHand);
+            }
+        }
+
+        function startGame() {
+            currentBet = parseInt(betInput.value);
+            if (isNaN(currentBet) || currentBet <= 0) {
+                messageEl.innerText = "Please enter a valid bet amount!";
+                return;
+            }
+            if (currentBet > points) {
+                messageEl.innerText = "You don't have enough points!";
+                return;
+            }
+
+            updatePoints(-currentBet);
+            deck = createDeck();
+            
+            // Initial draw
+            playerHand = [deck.pop(), deck.pop()];
+            dealerHand = [deck.pop(), deck.pop()];
+            gameState = 'playing';
+            
+            bettingControls.style.display = 'none';
+            actionControls.style.display = 'flex';
+            messageEl.innerText = "Hit or Stand?";
+            
+            renderBoard(true);
+            
+            // Check for immediate player Blackjack
+            if (calculateScore(playerHand) === 21) {
+                endGame(true);
+            }
+        }
+
+        function hit() {
+            playerHand.push(deck.pop());
+            renderBoard(true);
+            
+            if (calculateScore(playerHand) > 21) {
+                endGame(false, "Bust! You lose your bet.");
+            }
+        }
+
+        function stand() {
+            gameState = 'gameover';
+            actionControls.style.display = 'none';
+            
+            // Dealer draws automatically until they hit 17
+            const playDealer = () => {
+                renderBoard(false);
+                if (calculateScore(dealerHand) < 17) {
+                    setTimeout(() => {
+                        dealerHand.push(deck.pop());
+                        playDealer();
+                    }, 600);
+                } else {
+                    determineWinner();
+                }
+            };
+            
+            playDealer();
+        }
+
+        function determineWinner() {
+            const pScore = calculateScore(playerHand);
+            const dScore = calculateScore(dealerHand);
+            
+            if (dScore > 21) {
+                endGame(true, "Dealer busts! You win!");
+            } else if (pScore > dScore) {
+                endGame(true, "You win!");
+            } else if (pScore < dScore) {
+                endGame(false, "Dealer wins.");
+            } else {
+                endGame(null, "Push! It's a tie.");
+            }
+        }
+
+        function endGame(playerWon, msg = "") {
+            gameState = 'gameover';
+            actionControls.style.display = 'none';
+            bettingControls.style.display = 'flex';
+            renderBoard(false);
+            
+            if (playerWon === true) {
+                const isBlackjack = playerHand.length === 2 && calculateScore(playerHand) === 21;
+                const payout = isBlackjack ? Math.floor(currentBet * 2.5) : currentBet * 2;
+                updatePoints(payout);
+                messageEl.innerText = isBlackjack ? "Blackjack! You win 3 to 2!" : (msg || "You win!");
+            } else if (playerWon === false) {
+                messageEl.innerText = msg || "You lose.";
+            } else {
+                updatePoints(currentBet); // Refund on tie
+                messageEl.innerText = msg || "Push.";
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
